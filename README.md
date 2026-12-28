@@ -3,7 +3,7 @@
 - **Team Name:** Code Shield (Shweta, Shifa Parwaiz)
 - **Hackathon:** Hack Uttar Pradesh 2026
 - **Problem Track:** Open Innovation & Next-Gen Fintech (Cybersecurity)
-- **Tech Stack:** MERN Stack (MongoDB, Express.js, React.js, Node.js)
+- **Tech Stack:** Full Stack Development ( Express.js, React.js, Node.js, HTML5, Tailwind CSS, JavaScript, REST API)
 
 ## 📌 Problem Statement
 Everyday citizens and businesses face rising digital threats including phishing links, fake payment/UPI scams, account takeovers, and automated cyberattacks, while existing enterprise security tools are too expensive and complex for local merchants and individuals.
