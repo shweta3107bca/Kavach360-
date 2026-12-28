@@ -95,4 +95,4 @@ function analyzeUpiQr(qrPayload) {
   };
 }
 
-module.exports = { analyzeUrl, analyzeUpiQr };`````
+module.exports = { analyzeUrl, analyzeUpiQr };````
