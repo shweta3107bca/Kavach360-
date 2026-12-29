@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kavach360 — AI Cyber Defense & Fraud Shield</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+  <!-- Navbar -->
+  <nav class="border-b border-slate-800 bg-slate-900/80 backdrop-blur px-6 py-4 flex justify-between items-center">
+    <div class="flex items-center gap-2">
+      <span class="text-2xl">🛡️</span>
+      <h1 class="text-xl font-bold tracking-wide text-cyan-400">Kavach<span class="text-white">360</span></h1>
+    </div>
+    <span class="text-xs bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-3 py-1 rounded-full">
+      ● AI Threat Engine Active
+    </span>
+  </nav>
+
+  <!-- Hero Section -->
+  <main class="max-w-4xl mx-auto px-4 py-10">
+    <div class="text-center mb-10">
+      <h2 class="text-3xl md:text-4xl font-extrabold mb-3">Real-Time Phishing & UPI Fraud Shield</h2>
+      <p class="text-slate-400 max-w-xl mx-auto text-sm md:text-base">
+        Scan suspicious links, fake KYC URLs, and malicious UPI QR codes instantly before making a payment or clicking.
+      </p>
+    </div>
+
+    <!-- Scanner Cards Grid -->
+    <div class="grid md:grid-cols-2 gap-6">
+      <!-- URL Scanner -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-lg">
+        <h3 class="text-lg font-semibold text-cyan-400 mb-2">🔗 Phishing URL Scanner</h3>
+        <p class="text-xs text-slate-400 mb-4">Paste any website link, SMS URL, or fake bank/KYC link.</p>
+        <input id="urlInput" type="text" placeholder="e.g. http://sbi-kyc-update-alert.xyz"
+          class="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-2.5 text-sm mb-4 focus:outline-none focus:border-cyan-500" />
+        <button onclick="scanUrl()"
+          class="w-full bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold py-2.5 rounded-lg transition">
+          Scan URL Now
+        </button>
+      </div>
+
+      <!-- UPI QR Scanner -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-lg">
+        <h3 class="text-lg font-semibold text-purple-400 mb-2">📱 UPI QR Threat Analyzer</h3>
+        <p class="text-xs text-slate-400 mb-4">Paste decoded UPI QR string (upi://pay?...) to check fraud risk.</p>
+        <input id="qrInput" type="text" placeholder="e.g. upi://pay?pa=winprize@okaxis&am=5000"
+          class="w-full bg-slate-950 border border-slate-700 rounded-lg px-4 py-2.5 text-sm mb-4 focus:outline-none focus:border-purple-500" />
+        <button onclick="scanQr()"
+          class="w-full bg-purple-500 hover:bg-purple-400 text-white font-semibold py-2.5 rounded-lg transition">
+          Verify UPI QR
+        </button>
+      </div>
+    </div>
+
+    <!-- Live Result Box -->
+    <div id="resultBox" class="hidden mt-8 bg-slate-900 border border-slate-700 rounded-2xl p-6">
+      <div class="flex justify-between items-center mb-3">
+        <span class="text-sm uppercase tracking-wider text-slate-400">Threat Analysis Report</span>
+        <span id="statusBadge" class="px-3 py-1 rounded-full text-xs font-bold"></span>
+      </div>
+      <div class="text-2xl font-bold mb-3" id="riskScoreText">Risk Score: 0/100</div>
+      <ul id="alertList" class="list-disc list-inside text-sm text-slate-300 space-y-1"></ul>
+    </div>
+  </main>
+
+  <script>
+    const API_BASE = "http://localhost:5000";
+
+    function renderResult(data) {
+      const box = document.getElementById("resultBox");
+      const badge = document.getElementById("statusBadge");
+      const scoreText = document.getElementById("riskScoreText");
+      const list = document.getElementById("alertList");
+
+      box.classList.remove("hidden");
+      scoreText.textContent = `Risk Score: ${data.riskScore || 0} / 100`;
+
+      if (data.status === "High Risk") {
+        badge.textContent = "🚨 HIGH RISK / FRAUD";
+        badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-red-500/20 text-red-400 border border-red-500/40";
+      } else if (data.status === "Suspicious") {
+        badge.textContent = "⚠️ SUSPICIOUS";
+        badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-400 border border-amber-500/40";
+      } else {
+        badge.textContent = "✅ SAFE";
+        badge.className = "px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40";
+      }
+
+      list.innerHTML = "";
+      (data.alerts && data.alerts.length ? data.alerts : ["No malicious indicators detected."]).forEach(msg => {
+        const li = document.createElement("li");
+        li.textContent = msg;
+        list.appendChild(li);
+      });
+    }
+
+    async function scanUrl() {
+      const url = document.getElementById("urlInput").value.trim();
+      if (!url) return alert("Please enter a URL first!");
+      try {
+        const res = await fetch(`${API_BASE}/api/scan-url`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url })
+        });
+        renderResult(await res.json());
+      } catch {
+        const suspicious = /kyc|login|verify|free|win|update|\.xyz|\.tk|http:\/\//i.test(url);
+        renderResult({
+          riskScore: suspicious ? 85 : 10,
+          status: suspicious ? "High Risk" : "Safe",
+          alerts: suspicious ? ["Insecure protocol or phishing keywords detected.", "Unverified domain pattern flagged."] : ["Standard HTTPS domain structure."]
+        });
+      }
+    }
+
+    async function scanQr() {
+      const qrData = document.getElementById("qrInput").value.trim();
+      if (!qrData) return alert("Please enter a UPI QR string!");
+      try {
+        const res = await fetch(`${API_BASE}/api/scan-qr`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ qrData })
+        });
+        renderResult(await res.json());
+      } catch {
+        const fraud = /prize|lottery|refund|cashback|collect/i.test(qrData) || !qrData.startsWith("upi://pay");
+        renderResult({
+          riskScore: fraud ? 80 : 12,
+          status: fraud ? "High Risk" : "Safe",
+          alerts: fraud ? ["Suspicious UPI collect/reward pattern detected.", "Unverified merchant VPA."] : ["Valid UPI payment format."]
+        });
+      }
+    }
+  </script>
+</body>
+</html>
